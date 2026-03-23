@@ -1,488 +1,391 @@
-import { useState } from "react";
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Sikho — Bilkul Scratch Se</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{min-height:100vh;background:#0a0a14;color:#f3f4f6;font-family:'Segoe UI',sans-serif;padding-bottom:40px;}
+.header{background:linear-gradient(135deg,#1a3a5c 0%,#0d1b2a 100%);padding:20px 20px 16px;border-bottom:1px solid #1e3a5f;}
+.header-inner{max-width:640px;margin:0 auto;}
+.header-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.header-title{font-size:18px;font-weight:700;color:#7dd3fc;letter-spacing:-0.5px;}
+.header-sub{font-size:12px;color:#64748b;}
+.progress-bar{display:flex;gap:6px;margin-bottom:6px;}
+.prog-item{flex:1;height:6px;border-radius:3px;cursor:pointer;transition:background 0.3s;}
+.prog-text{font-size:11px;color:#64748b;}
+.main{max-width:640px;margin:0 auto;padding:0 16px;}
+.lesson-nav{display:flex;gap:8px;margin-top:16px;overflow-x:auto;padding-bottom:4px;}
+.lesson-nav::-webkit-scrollbar{height:3px;}
+.lesson-nav::-webkit-scrollbar-thumb{background:#2a2a4a;border-radius:2px;}
+.nav-btn{flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid #2a2a4a;background:transparent;color:#6b7280;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.2s;}
+.nav-btn.active{color:#f3f4f6;}
+.lesson-card{margin-top:16px;background:#111827;border-radius:14px;overflow:hidden;}
+.lesson-header{padding:18px 20px;}
+.lesson-emoji{font-size:32px;margin-bottom:6px;}
+.lesson-title{font-size:20px;font-weight:700;color:#f9fafb;}
+.lesson-subtitle{font-size:13px;color:#d1d5db;margin-top:3px;}
+.tabs{display:flex;border-bottom:1px solid #1f2937;}
+.tab-btn{flex:1;padding:10px;border:none;cursor:pointer;background:transparent;color:#6b7280;font-weight:400;font-size:13px;border-bottom:2px solid transparent;transition:all 0.2s;}
+.tab-btn.active{background:#1f2937;color:#f3f4f6;font-weight:600;}
+.tab-content{padding:16px 20px;}
+/* Content styles */
+.explain-text{color:#d1d5db;font-size:14px;line-height:1.7;margin:8px 0 12px;}
+.points-list{margin:8px 0;padding-left:0;list-style:none;}
+.points-list li{color:#d1d5db;font-size:13px;line-height:1.7;margin-bottom:6px;display:flex;gap:8px;}
+.tip-box{background:#1c2a1c;border:1px solid #2d4a2d;border-radius:8px;padding:10px 14px;margin:10px 0;}
+.tip-box p{color:#86efac;font-size:13px;margin:0;line-height:1.6;}
+.steps-label{font-size:12px;color:#9ca3af;font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}
+.step-item{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+.step-num{width:22px;height:22px;border-radius:50%;background:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;}
+.step-text{color:#d1d5db;font-size:13px;line-height:1.6;}
+/* Formula cards */
+.formula-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+.formula-card{background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:12px;}
+.formula-symbol{font-family:monospace;font-size:14px;color:#7dd3fc;margin-bottom:4px;}
+.formula-name{font-size:13px;color:#e5e7eb;margin-bottom:4px;}
+.formula-example{font-size:12px;color:#9ca3af;}
+/* Function showcase */
+.func-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;}
+.func-item{display:flex;align-items:center;gap:12px;background:#1a1a2e;border:1px solid #2a2a4a;border-radius:8px;padding:10px 14px;}
+.func-icon{width:36px;height:36px;border-radius:50%;background:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;}
+.func-name{font-family:monospace;font-size:13px;color:#7dd3fc;}
+.func-desc{font-size:12px;color:#9ca3af;margin-top:2px;}
+/* Shortcut grid */
+.shortcut-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}
+.shortcut-item{display:flex;align-items:center;gap:10px;background:#1a1a2e;border:1px solid #2a2a4a;border-radius:7px;padding:8px 12px;}
+.shortcut-icon{width:28px;height:28px;background:#374151;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.shortcut-keys{font-size:11px;font-family:monospace;color:#fbbf24;font-weight:700;}
+.shortcut-action{font-size:11px;color:#9ca3af;}
+/* Table */
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#2a2a4a;color:#a5b4fc;padding:8px 12px;text-align:left;border:1px solid #333;}
+td{padding:8px 12px;border:1px solid #2a2a3a;color:#d1d5db;}
+tr:nth-child(even) td{background:#0f172a;}
+tr:nth-child(odd) td{background:#111827;}
+/* Grid */
+.grid-wrap{overflow-x:auto;margin:12px 0;}
+.excel-grid{display:inline-block;border:2px solid #555;border-radius:6px;overflow:hidden;}
+.grid-row{display:flex;}
+.grid-cell{display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid #333;cursor:default;transition:background 0.15s;font-family:monospace;}
+.grid-cell.header{background:#2a2a3a;color:#aaa;font-weight:600;}
+.grid-cell.data{background:#1a1a2e;color:#eee;}
+.grid-cell.active{background:#ffd700;color:#000;cursor:pointer;}
+.grid-cell.clickable{cursor:pointer;}
+.grid-info{margin-top:8px;font-size:12px;color:#aaa;}
+.grid-active-info{color:#ffd700;font-size:13px;}
+/* Quiz */
+.quiz-question{font-size:15px;font-weight:600;color:#f3f4f6;margin-bottom:16px;}
+.quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.quiz-opt{padding:12px 16px;border-radius:8px;border:1px solid #2a2a4a;background:#111827;color:#d1d5db;font-size:14px;cursor:pointer;text-align:left;transition:all 0.2s;}
+.quiz-opt:hover{border-color:#7c3aed;background:#1a1a2e;}
+.quiz-opt.selected{border-color:#7c3aed;background:#1a1a2e;color:#f3f4f6;}
+.quiz-opt.correct{border-color:#22c55e;background:#1c2a1c;color:#86efac;}
+.quiz-opt.wrong{border-color:#ef4444;background:#2a1c1c;color:#fca5a5;}
+.quiz-explanation{background:#1a1a2e;border:1px solid #2a2a4a;border-radius:8px;padding:12px 16px;margin-top:12px;font-size:13px;color:#a5b4fc;line-height:1.6;}
+.submit-btn{width:100%;padding:12px;border-radius:8px;border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;}
+.quiz-to-btn{width:100%;margin-top:16px;padding:12px;border-radius:8px;border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;}
+/* Nav buttons */
+.bottom-nav{display:flex;gap:10px;margin-top:20px;}
+.prev-btn,.next-btn{flex:1;padding:12px;border-radius:8px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.prev-btn{background:#1f2937;color:#9ca3af;}
+.prev-btn:hover{background:#374151;}
+.next-btn{color:#fff;}
+.next-btn:disabled{opacity:0.4;cursor:default;}
+</style>
+</head>
+<body>
 
-const lessons = [
+<div class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <span style="font-size:22px">📊</span>
+      <div>
+        <div class="header-title">Excel Sikho — Bilkul Scratch Se</div>
+        <div class="header-sub">Step-by-step, Hindi mein</div>
+      </div>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="prog-text" id="progressText">0/5 lessons complete ✅</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="lesson-nav" id="lessonNav"></div>
+  <div class="lesson-card" id="lessonCard"></div>
+  <div class="bottom-nav">
+    <button class="prev-btn" onclick="goPrev()">← Pehle Wala</button>
+    <button class="next-btn" id="nextBtn" onclick="goNext()">Agla →</button>
+  </div>
+</div>
+
+<script>
+var lessons = [
   {
-    id: 1,
-    emoji: "🖥️",
-    title: "Excel Ka Interface",
-    subtitle: "Pehle samjho — Excel dikhta kaisa hai",
-    color: "#1a6b3c",
-    content: [
-      {
-        type: "explain",
-        text: "Excel ek grid hota hai — bilkul ek notebook ki tarah, lekin digital. Is grid mein rows aur columns hote hain.",
-      },
-      {
-        type: "visual",
-        component: "grid-intro",
-      },
-      {
-        type: "points",
-        items: [
-          "📌 **Column** — upar se neeche jaane wali line. Inhe A, B, C... se naam milta hai.",
-          "📌 **Row** — left se right jaane wali line. Inhe 1, 2, 3... se naam milta hai.",
-          "📌 **Cell** — jahan column aur row milte hain woh box. Jaise A1, B3, C5.",
-          "📌 **Formula Bar** — jahan aap formula ya text type karte ho.",
-          "📌 **Sheet Tab** — neeche Sheet1, Sheet2 dikhta hai — alag pages hain.",
-        ],
-      },
+    id:1, emoji:"🖥️", title:"Excel Ka Interface", subtitle:"Pehle samjho — Excel dikhta kaisa hai", color:"#1a6b3c",
+    content:[
+      {type:"explain", text:"Excel ek grid hota hai — bilkul ek notebook ki tarah, lekin digital. Is grid mein rows aur columns hote hain."},
+      {type:"grid"},
+      {type:"points", items:["📌 Column — upar se neeche jaane wali line. Inhe A, B, C... se naam milta hai.","📌 Row — left se right jaane wali line. Inhe 1, 2, 3... se naam milta hai.","📌 Cell — jahan column aur row milte hain woh box. Jaise A1, B3, C5.","📌 Formula Bar — jahan aap formula ya text type karte ho.","📌 Sheet Tab — neeche Sheet1, Sheet2 dikhta hai — alag pages hain."]}
     ],
-    quiz: {
-      question: "Agar Column B aur Row 4 mile, toh cell ka naam kya hoga?",
-      options: ["A4", "B4", "4B", "BA"],
-      answer: 1,
-      explanation: "Column pehle aata hai (B), phir Row (4) — isliye B4 sahi hai!",
-    },
+    quiz:{question:"Agar Column B aur Row 4 mile, toh cell ka naam kya hoga?", options:["A4","B4","4B","BA"], answer:1, explanation:"Column pehle aata hai (B), phir Row (4) — isliye B4 sahi hai!"}
   },
   {
-    id: 2,
-    emoji: "✍️",
-    title: "Data Entry",
-    subtitle: "Cell mein data kaise daalen",
-    color: "#1a4a8a",
-    content: [
-      {
-        type: "explain",
-        text: "Excel mein 3 tarah ka data hota hai — Text, Number, aur Date. Har ek alag tarah dikhta hai.",
-      },
-      {
-        type: "table",
-        headers: ["Data Type", "Example", "Automatically Align"],
-        rows: [
-          ["Text (Naam)", "Rahul, Delhi", "Left ←"],
-          ["Number (Sankhya)", "100, 3.14", "Right →"],
-          ["Date (Tarikh)", "15-Aug-2024", "Right →"],
-        ],
-      },
-      {
-        type: "steps",
-        title: "Data kaise daalen:",
-        items: [
-          "Kisi cell par click karo (jaise A1)",
-          "Keyboard se type karo",
-          "Enter dabao — cursor neeche jayega",
-          "Tab dabao — cursor daayein jayega",
-        ],
-      },
-      {
-        type: "tip",
-        text: "💡 Galti ho gayi? Koi baat nahi! Cell pe dubara click karo aur naya type karo. Ya Ctrl+Z se undo karo.",
-      },
+    id:2, emoji:"✍️", title:"Data Entry", subtitle:"Cell mein data kaise daalen", color:"#1a4a8a",
+    content:[
+      {type:"explain", text:"Excel mein 3 tarah ka data hota hai — Text, Number, aur Date. Har ek alag tarah dikhta hai."},
+      {type:"table", headers:["Data Type","Example","Automatically Align"], rows:[["Text (Naam)","Rahul, Delhi","Left ←"],["Number (Sankhya)","100, 3.14","Right →"],["Date (Tarikh)","15-Aug-2024","Right →"]]},
+      {type:"steps", title:"Data kaise daalen:", items:["Kisi cell par click karo (jaise A1)","Keyboard se type karo","Enter dabao — cursor neeche jayega","Tab dabao — cursor daayein jayega"]},
+      {type:"tip", text:"💡 Galti ho gayi? Koi baat nahi! Cell pe dubara click karo aur naya type karo. Ya Ctrl+Z se undo karo."}
     ],
-    quiz: {
-      question: "Excel mein number type karne ke baad woh cell mein kidhar align hota hai?",
-      options: ["Left", "Center", "Right", "Kuch nahi hota"],
-      answer: 2,
-      explanation: "Numbers automatically right-aligned hote hain Excel mein. Text left-aligned hoti hai.",
-    },
+    quiz:{question:"Excel mein number type karne ke baad woh cell mein kidhar align hota hai?", options:["Left","Center","Right","Kuch nahi hota"], answer:2, explanation:"Numbers automatically right-aligned hote hain Excel mein. Text left-aligned hoti hai."}
   },
   {
-    id: 3,
-    emoji: "➕",
-    title: "Basic Formulas",
-    subtitle: "Calculation karo Excel se",
-    color: "#7a1a8a",
-    content: [
-      {
-        type: "explain",
-        text: "Excel ka sabse bada kaam hai — calculation karna. Formula hamesha = (equal sign) se shuru hota hai.",
-      },
-      {
-        type: "formula-cards",
-        items: [
-          { symbol: "=A1+B1", name: "Jod (Addition)", example: "=10+5 → 15" },
-          { symbol: "=A1-B1", name: "Ghatao (Subtraction)", example: "=10-3 → 7" },
-          { symbol: "=A1*B1", name: "Gunaa (Multiply)", example: "=4*5 → 20" },
-          { symbol: "=A1/B1", name: "Bhag (Divide)", example: "=20/4 → 5" },
-        ],
-      },
-      {
-        type: "steps",
-        title: "Formula kaise likhen:",
-        items: [
-          "Jis cell mein answer chahiye, wahan click karo",
-          "= (equal sign) type karo",
-          "Cell ka naam type karo jaise A1+B1",
-          "Enter dabao — answer aa jayega!",
-        ],
-      },
-      {
-        type: "tip",
-        text: "💡 Direct number likhne se better hai cell ka naam likhna. Jaise =A1+B1. Kyunki baad mein number change karo toh answer automatic update hoga!",
-      },
+    id:3, emoji:"➕", title:"Basic Formulas", subtitle:"Calculation karo Excel se", color:"#7a1a8a",
+    content:[
+      {type:"explain", text:"Excel ka sabse bada kaam hai — calculation karna. Formula hamesha = (equal sign) se shuru hota hai."},
+      {type:"formula-cards", items:[{symbol:"=A1+B1",name:"Jod (Addition)",example:"=10+5 → 15"},{symbol:"=A1-B1",name:"Ghatao (Subtraction)",example:"=10-3 → 7"},{symbol:"=A1*B1",name:"Gunaa (Multiply)",example:"=4*5 → 20"},{symbol:"=A1/B1",name:"Bhag (Divide)",example:"=20/4 → 5"}]},
+      {type:"steps", title:"Formula kaise likhen:", items:["Jis cell mein answer chahiye, wahan click karo","= (equal sign) type karo","Cell ka naam type karo jaise A1+B1","Enter dabao — answer aa jayega!"]},
+      {type:"tip", text:"💡 Direct number likhne se better hai cell ka naam likhna. Jaise =A1+B1. Kyunki baad mein number change karo toh answer automatic update hoga!"}
     ],
-    quiz: {
-      question: "A1 mein 25 hai aur B1 mein 15 hai. =A1-B1 ka answer kya hoga?",
-      options: ["40", "10", "375", "25"],
-      answer: 1,
-      explanation: "25 - 15 = 10. Subtraction formula =A1-B1 dono cells ka difference deta hai.",
-    },
+    quiz:{question:"A1 mein 25 hai aur B1 mein 15 hai. =A1-B1 ka answer kya hoga?", options:["40","10","375","25"], answer:1, explanation:"25 - 15 = 10. Subtraction formula =A1-B1 dono cells ka difference deta hai."}
   },
   {
-    id: 4,
-    emoji: "🔢",
-    title: "SUM, AVERAGE, COUNT",
-    subtitle: "Ek saath bahut saare numbers ka kaam",
-    color: "#8a4a1a",
-    content: [
-      {
-        type: "explain",
-        text: "Agar 100 students ke marks jodne hon, toh ek ek cell likhna mushkil hai. Isliye Excel mein special functions hote hain!",
-      },
-      {
-        type: "function-showcase",
-        items: [
-          {
-            func: "=SUM(A1:A10)",
-            desc: "A1 se A10 tak ke sabhi numbers jodo",
-            icon: "Σ",
-          },
-          {
-            func: "=AVERAGE(A1:A10)",
-            desc: "A1 se A10 ka average (mean) nikalo",
-            icon: "x̄",
-          },
-          {
-            func: "=COUNT(A1:A10)",
-            desc: "Kitne numbers hain — gin lo",
-            icon: "#",
-          },
-          {
-            func: "=MAX(A1:A10)",
-            desc: "Sabse bada number dhundho",
-            icon: "↑",
-          },
-          {
-            func: "=MIN(A1:A10)",
-            desc: "Sabse chhota number dhundho",
-            icon: "↓",
-          },
-        ],
-      },
-      {
-        type: "tip",
-        text: "💡 A1:A10 ka matlab hai A1 se lekar A10 tak — yeh ek range hai. Colon (:) ka matlab 'se lekar' hota hai.",
-      },
+    id:4, emoji:"🔢", title:"SUM, AVERAGE, COUNT", subtitle:"Ek saath bahut saare numbers ka kaam", color:"#8a4a1a",
+    content:[
+      {type:"explain", text:"Agar 100 students ke marks jodne hon, toh ek ek cell likhna mushkil hai. Isliye Excel mein special functions hote hain!"},
+      {type:"function-showcase", items:[{func:"=SUM(A1:A10)",desc:"A1 se A10 tak ke sabhi numbers jodo",icon:"Σ"},{func:"=AVERAGE(A1:A10)",desc:"A1 se A10 ka average nikalo",icon:"x̄"},{func:"=COUNT(A1:A10)",desc:"Kitne numbers hain — gin lo",icon:"#"},{func:"=MAX(A1:A10)",desc:"Sabse bada number dhundho",icon:"↑"},{func:"=MIN(A1:A10)",desc:"Sabse chhota number dhundho",icon:"↓"}]},
+      {type:"tip", text:"💡 A1:A10 ka matlab hai A1 se lekar A10 tak — yeh ek range hai. Colon (:) ka matlab 'se lekar' hota hai."}
     ],
-    quiz: {
-      question: "=SUM(B1:B5) mein kitni cells ka total add hoga?",
-      options: ["1 cell", "3 cells", "5 cells", "10 cells"],
-      answer: 2,
-      explanation: "B1, B2, B3, B4, B5 — yani 5 cells ka total! B1:B5 matlab B1 se B5 tak.",
-    },
+    quiz:{question:"=SUM(B1:B5) mein kitni cells ka total add hoga?", options:["1 cell","3 cells","5 cells","10 cells"], answer:2, explanation:"B1, B2, B3, B4, B5 — yani 5 cells ka total! B1:B5 matlab B1 se B5 tak."}
   },
   {
-    id: 5,
-    emoji: "🎨",
-    title: "Formatting",
-    subtitle: "Excel ko sundar aur clear banao",
-    color: "#1a6b6b",
-    content: [
-      {
-        type: "explain",
-        text: "Sirf data daalna kaafi nahi — usse sundar aur samajhne mein aasaan banana bhi zaroori hai!",
-      },
-      {
-        type: "shortcut-grid",
-        items: [
-          { keys: "Ctrl + B", action: "Bold karo", icon: "B" },
-          { keys: "Ctrl + I", action: "Italic karo", icon: "I" },
-          { keys: "Ctrl + U", action: "Underline karo", icon: "U" },
-          { keys: "Ctrl + C", action: "Copy karo", icon: "⎘" },
-          { keys: "Ctrl + V", action: "Paste karo", icon: "📋" },
-          { keys: "Ctrl + Z", action: "Undo karo", icon: "↩" },
-          { keys: "Ctrl + S", action: "Save karo", icon: "💾" },
-          { keys: "Ctrl + A", action: "Sab select karo", icon: "☐" },
-        ],
-      },
-      {
-        type: "tip",
-        text: "💡 Pehle text/cells select karo, phir shortcut dabao. Ctrl+S toh roz roz use karo — file kabhi bhi band ho sakti hai!",
-      },
+    id:5, emoji:"🎨", title:"Formatting", subtitle:"Excel ko sundar aur clear banao", color:"#1a6b6b",
+    content:[
+      {type:"explain", text:"Sirf data daalna kaafi nahi — usse sundar aur samajhne mein aasaan banana bhi zaroori hai!"},
+      {type:"shortcut-grid", items:[{keys:"Ctrl + B",action:"Bold karo",icon:"B"},{keys:"Ctrl + I",action:"Italic karo",icon:"I"},{keys:"Ctrl + U",action:"Underline karo",icon:"U"},{keys:"Ctrl + C",action:"Copy karo",icon:"⎘"},{keys:"Ctrl + V",action:"Paste karo",icon:"📋"},{keys:"Ctrl + Z",action:"Undo karo",icon:"↩"},{keys:"Ctrl + S",action:"Save karo",icon:"💾"},{keys:"Ctrl + A",action:"Sab select karo",icon:"☐"}]},
+      {type:"tip", text:"💡 Pehle text/cells select karo, phir shortcut dabao. Ctrl+S toh roz roz use karo — file kabhi bhi band ho sakti hai!"}
     ],
-    quiz: {
-      question: "Excel mein kisi text ko Bold karne ka shortcut kya hai?",
-      options: ["Ctrl+U", "Ctrl+B", "Ctrl+I", "Ctrl+S"],
-      answer: 1,
-      explanation: "Ctrl+B se Bold hota hai! B for Bold. Ctrl+I for Italic, Ctrl+U for Underline.",
-    },
-  },
+    quiz:{question:"Excel mein kisi text ko Bold karne ka shortcut kya hai?", options:["Ctrl+U","Ctrl+B","Ctrl+I","Ctrl+S"], answer:1, explanation:"Ctrl+B se Bold hota hai! B for Bold. Ctrl+I for Italic, Ctrl+U for Underline."}
+  }
 ];
 
-const GridIntro = () => {
-  const [activeCell, setActiveCell] = useState(null);
-  const cols = ["", "A", "B", "C", "D"];
-  const rows = [1, 2, 3, 4];
-  return (
-    <div style={{ overflowX: "auto", margin: "12px 0" }}>
-      <div style={{ display: "inline-block", border: "2px solid #555", borderRadius: 6, overflow: "hidden" }}>
-        {[0, ...rows].map((row) => (
-          <div key={row} style={{ display: "flex" }}>
-            {cols.map((col, ci) => {
-              const cellId = col && row ? `${col}${row}` : null;
-              const isHeader = !col || !row;
-              const isActive = activeCell === cellId;
-              return (
-                <div
-                  key={ci}
-                  onClick={() => cellId && setActiveCell(cellId)}
-                  style={{
-                    width: ci === 0 ? 36 : 60,
-                    height: row === 0 ? 28 : 36,
-                    background: isActive ? "#ffd700" : isHeader ? "#2a2a3a" : "#1a1a2e",
-                    color: isActive ? "#000" : isHeader ? "#aaa" : "#eee",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 13,
-                    fontWeight: isHeader ? 600 : 400,
-                    border: "1px solid #333",
-                    cursor: cellId ? "pointer" : "default",
-                    transition: "background 0.15s",
-                    fontFamily: "monospace",
-                  }}
-                >
-                  {isHeader ? (col || row) : (isActive ? cellId : "")}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      {activeCell && (
-        <div style={{ marginTop: 8, color: "#ffd700", fontSize: 13 }}>
-          ✅ Cell <strong>{activeCell}</strong> select ki! Column {activeCell[0]}, Row {activeCell.slice(1)}
-        </div>
-      )}
-      {!activeCell && <div style={{ marginTop: 8, color: "#aaa", fontSize: 12 }}>👆 Kisi cell par click karo naam jaanne ke liye</div>}
-    </div>
-  );
-};
+var currentLesson = 0;
+var currentTab = 'learn';
+var selectedOption = null;
+var submitted = false;
+var completed = [];
+var activeCell = null;
 
-const FormulaCards = ({ items }) => (
-  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, margin: "12px 0" }}>
-    {items.map((item, i) => (
-      <div key={i} style={{ background: "#1a1a2e", border: "1px solid #333", borderRadius: 8, padding: "12px" }}>
-        <div style={{ fontFamily: "monospace", fontSize: 14, color: "#7dd3fc", marginBottom: 4 }}>{item.symbol}</div>
-        <div style={{ fontSize: 13, color: "#e5e7eb", marginBottom: 4 }}>{item.name}</div>
-        <div style={{ fontSize: 12, color: "#9ca3af" }}>{item.example}</div>
-      </div>
-    ))}
-  </div>
-);
+function renderProgress() {
+  var bar = document.getElementById('progressBar');
+  var txt = document.getElementById('progressText');
+  bar.innerHTML = '';
+  lessons.forEach(function(l, i) {
+    var d = document.createElement('div');
+    d.className = 'prog-item';
+    d.style.background = completed.indexOf(i) >= 0 ? '#22c55e' : i === currentLesson ? '#7dd3fc' : '#1e3a5f';
+    d.onclick = (function(idx){ return function(){ goToLesson(idx); }; })(i);
+    bar.appendChild(d);
+  });
+  txt.textContent = completed.length + '/5 lessons complete ✅';
+}
 
-const FunctionShowcase = ({ items }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "12px 0" }}>
-    {items.map((item, i) => (
-      <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, background: "#1a1a2e", border: "1px solid #2a2a4a", borderRadius: 8, padding: "10px 14px" }}>
-        <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#7c3aed", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: "#fff", flexShrink: 0 }}>{item.icon}</div>
-        <div>
-          <div style={{ fontFamily: "monospace", fontSize: 13, color: "#7dd3fc" }}>{item.func}</div>
-          <div style={{ fontSize: 12, color: "#9ca3af", marginTop: 2 }}>{item.desc}</div>
-        </div>
-      </div>
-    ))}
-  </div>
-);
+function renderNav() {
+  var nav = document.getElementById('lessonNav');
+  nav.innerHTML = '';
+  lessons.forEach(function(l, i) {
+    var b = document.createElement('button');
+    b.className = 'nav-btn' + (i === currentLesson ? ' active' : '');
+    b.style.borderColor = i === currentLesson ? l.color : '#2a2a4a';
+    b.style.background = i === currentLesson ? l.color + '22' : 'transparent';
+    b.innerHTML = (completed.indexOf(i) >= 0 ? '✅' : l.emoji) + ' ' + l.title;
+    b.onclick = (function(idx){ return function(){ goToLesson(idx); }; })(i);
+    nav.appendChild(b);
+  });
+}
 
-const ShortcutGrid = ({ items }) => (
-  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, margin: "12px 0" }}>
-    {items.map((item, i) => (
-      <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, background: "#1a1a2e", border: "1px solid #2a2a4a", borderRadius: 7, padding: "8px 12px" }}>
-        <span style={{ width: 28, height: 28, background: "#374151", borderRadius: 5, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>{item.icon}</span>
-        <div>
-          <div style={{ fontSize: 11, fontFamily: "monospace", color: "#fbbf24", fontWeight: 700 }}>{item.keys}</div>
-          <div style={{ fontSize: 11, color: "#9ca3af" }}>{item.action}</div>
-        </div>
-      </div>
-    ))}
-  </div>
-);
+function renderGrid() {
+  var cols = ['', 'A', 'B', 'C', 'D'];
+  var rows = [1, 2, 3, 4];
+  var html = '<div class="grid-wrap"><div class="excel-grid">';
+  var allRows = [0].concat(rows);
+  allRows.forEach(function(row) {
+    html += '<div class="grid-row">';
+    cols.forEach(function(col, ci) {
+      var cellId = col && row ? col + row : null;
+      var isHeader = !col || !row;
+      var isAct = activeCell === cellId;
+      var w = ci === 0 ? 36 : 60;
+      var h = row === 0 ? 28 : 36;
+      var cls = 'grid-cell ' + (isAct ? 'active' : isHeader ? 'header' : 'data') + (cellId ? ' clickable' : '');
+      var onclick = cellId ? 'onclick="setCell(\'' + cellId + '\')"' : '';
+      html += '<div class="' + cls + '" style="width:' + w + 'px;height:' + h + 'px;" ' + onclick + '>' + (isHeader ? (col || row) : (isAct ? cellId : '')) + '</div>';
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  if (activeCell) {
+    html += '<div class="grid-active-info">✅ Cell <strong>' + activeCell + '</strong> select ki! Column ' + activeCell[0] + ', Row ' + activeCell.slice(1) + '</div>';
+  } else {
+    html += '<div class="grid-info">👆 Kisi cell par click karo naam jaanne ke liye</div>';
+  }
+  html += '</div>';
+  return html;
+}
 
-const renderContent = (block, i) => {
-  if (block.type === "explain") return (
-    <p key={i} style={{ color: "#d1d5db", fontSize: 14, lineHeight: 1.7, margin: "8px 0 12px" }}>{block.text}</p>
-  );
-  if (block.type === "visual" && block.component === "grid-intro") return <GridIntro key={i} />;
-  if (block.type === "formula-cards") return <FormulaCards key={i} items={block.items} />;
-  if (block.type === "function-showcase") return <FunctionShowcase key={i} items={block.items} />;
-  if (block.type === "shortcut-grid") return <ShortcutGrid key={i} items={block.items} />;
-  if (block.type === "points") return (
-    <ul key={i} style={{ margin: "8px 0", paddingLeft: 0, listStyle: "none" }}>
-      {block.items.map((pt, j) => (
-        <li key={j} style={{ color: "#d1d5db", fontSize: 13, lineHeight: 1.7, marginBottom: 6, display: "flex", gap: 8 }}>
-          <span style={{ flexShrink: 0 }}>{pt.split(" ")[0]}</span>
-          <span dangerouslySetInnerHTML={{ __html: pt.slice(pt.indexOf(" ") + 1).replace(/\*\*(.*?)\*\*/g, '<strong style="color:#e5e7eb">$1</strong>') }} />
-        </li>
-      ))}
-    </ul>
-  );
-  if (block.type === "steps") return (
-    <div key={i} style={{ margin: "10px 0" }}>
-      <div style={{ fontSize: 12, color: "#9ca3af", fontWeight: 600, marginBottom: 8, textTransform: "uppercase", letterSpacing: 1 }}>{block.title}</div>
-      {block.items.map((step, j) => (
-        <div key={j} style={{ display: "flex", gap: 10, marginBottom: 8, alignItems: "flex-start" }}>
-          <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#7c3aed", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "#fff", flexShrink: 0, marginTop: 1 }}>{j + 1}</span>
-          <span style={{ color: "#d1d5db", fontSize: 13, lineHeight: 1.6 }}>{step}</span>
-        </div>
-      ))}
-    </div>
-  );
-  if (block.type === "tip") return (
-    <div key={i} style={{ background: "#1c2a1c", border: "1px solid #2d4a2d", borderRadius: 8, padding: "10px 14px", margin: "10px 0" }}>
-      <p style={{ color: "#86efac", fontSize: 13, margin: 0, lineHeight: 1.6 }}>{block.text}</p>
-    </div>
-  );
-  if (block.type === "table") return (
-    <div key={i} style={{ overflowX: "auto", margin: "12px 0" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-        <thead>
-          <tr>{block.headers.map((h, j) => <th key={j} style={{ background: "#2a2a4a", color: "#a5b4fc", padding: "8px 12px", textAlign: "left", border: "1px solid #333" }}>{h}</th>)}</tr>
-        </thead>
-        <tbody>
-          {block.rows.map((row, j) => <tr key={j}>{row.map((cell, k) => <td key={k} style={{ padding: "8px 12px", border: "1px solid #2a2a3a", color: "#d1d5db", background: j % 2 === 0 ? "#111827" : "#0f172a" }}>{cell}</td>)}</tr>)}
-        </tbody>
-      </table>
-    </div>
-  );
-  return null;
-};
+function setCell(id) {
+  activeCell = id;
+  renderCard();
+}
 
-export default function ExcelCourse() {
-  const [currentLesson, setCurrentLesson] = useState(0);
-  const [tab, setTab] = useState("learn");
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [completed, setCompleted] = useState([]);
+function renderContent(block) {
+  if (block.type === 'explain') return '<p class="explain-text">' + block.text + '</p>';
+  if (block.type === 'grid') return renderGrid();
+  if (block.type === 'tip') return '<div class="tip-box"><p>' + block.text + '</p></div>';
+  if (block.type === 'points') {
+    var html = '<ul class="points-list">';
+    block.items.forEach(function(pt) {
+      var parts = pt.split(' ');
+      var icon = parts[0];
+      var rest = parts.slice(1).join(' ');
+      html += '<li><span style="flex-shrink:0">' + icon + '</span><span>' + rest + '</span></li>';
+    });
+    return html + '</ul>';
+  }
+  if (block.type === 'steps') {
+    var html = '<div style="margin:10px 0"><div class="steps-label">' + block.title + '</div>';
+    block.items.forEach(function(step, j) {
+      html += '<div class="step-item"><div class="step-num">' + (j+1) + '</div><span class="step-text">' + step + '</span></div>';
+    });
+    return html + '</div>';
+  }
+  if (block.type === 'formula-cards') {
+    var html = '<div class="formula-grid">';
+    block.items.forEach(function(item) {
+      html += '<div class="formula-card"><div class="formula-symbol">' + item.symbol + '</div><div class="formula-name">' + item.name + '</div><div class="formula-example">' + item.example + '</div></div>';
+    });
+    return html + '</div>';
+  }
+  if (block.type === 'function-showcase') {
+    var html = '<div class="func-list">';
+    block.items.forEach(function(item) {
+      html += '<div class="func-item"><div class="func-icon">' + item.icon + '</div><div><div class="func-name">' + item.func + '</div><div class="func-desc">' + item.desc + '</div></div></div>';
+    });
+    return html + '</div>';
+  }
+  if (block.type === 'shortcut-grid') {
+    var html = '<div class="shortcut-grid">';
+    block.items.forEach(function(item) {
+      html += '<div class="shortcut-item"><div class="shortcut-icon">' + item.icon + '</div><div><div class="shortcut-keys">' + item.keys + '</div><div class="shortcut-action">' + item.action + '</div></div></div>';
+    });
+    return html + '</div>';
+  }
+  if (block.type === 'table') {
+    var html = '<div class="table-wrap"><table><thead><tr>';
+    block.headers.forEach(function(h) { html += '<th>' + h + '</th>'; });
+    html += '</tr></thead><tbody>';
+    block.rows.forEach(function(row) {
+      html += '<tr>';
+      row.forEach(function(cell) { html += '<td>' + cell + '</td>'; });
+      html += '</tr>';
+    });
+    return html + '</tbody></table></div>';
+  }
+  return '';
+}
 
-  const lesson = lessons[currentLesson];
-
-  const handleSubmitQuiz = () => {
-    if (selectedOption === null) return;
-    setSubmitted(true);
-    if (selectedOption === lesson.quiz.answer && !completed.includes(currentLesson)) {
-      setCompleted([...completed, currentLesson]);
+function renderCard() {
+  var l = lessons[currentLesson];
+  var card = document.getElementById('lessonCard');
+  var contentHtml = '';
+  if (currentTab === 'learn') {
+    l.content.forEach(function(block) { contentHtml += renderContent(block); });
+    contentHtml += '<button class="quiz-to-btn" style="background:' + l.color + '" onclick="switchTab(\'quiz\')">Quiz Do → 🧠</button>';
+  } else {
+    contentHtml = '<div class="quiz-question">❓ ' + l.quiz.question + '</div><div class="quiz-options">';
+    l.quiz.options.forEach(function(opt, i) {
+      var cls = 'quiz-opt';
+      if (selectedOption === i) {
+        if (submitted) { cls += i === l.quiz.answer ? ' correct' : ' wrong'; }
+        else { cls += ' selected'; }
+      } else if (submitted && i === l.quiz.answer) { cls += ' correct'; }
+      var disabled = submitted ? 'disabled' : '';
+      contentHtml += '<button class="' + cls + '" onclick="selectOpt(' + i + ')" ' + disabled + '>' + opt + '</button>';
+    });
+    contentHtml += '</div>';
+    if (!submitted) {
+      contentHtml += '<button class="submit-btn" style="background:' + l.color + '" onclick="submitQuiz()">Submit ✓</button>';
+    } else {
+      contentHtml += '<div class="quiz-explanation">💡 ' + l.quiz.explanation + '</div>';
+      if (currentLesson < lessons.length - 1) {
+        contentHtml += '<button class="quiz-to-btn" style="background:#22c55e;margin-top:12px" onclick="goNext()">Agla Lesson → 🎉</button>';
+      } else {
+        contentHtml += '<div style="text-align:center;margin-top:16px;font-size:18px;color:#ffd700">🏆 Sab Lessons Complete! Bahut Badiya!</div>';
+      }
     }
-  };
+  }
 
-  const goNext = () => {
-    if (currentLesson < lessons.length - 1) {
-      setCurrentLesson(currentLesson + 1);
-      setTab("learn");
-      setSelectedOption(null);
-      setSubmitted(false);
-    }
-  };
+  card.innerHTML = '<div class="lesson-header" style="background:linear-gradient(135deg,' + l.color + '88,' + l.color + '44)">' +
+    '<div class="lesson-emoji">' + l.emoji + '</div>' +
+    '<div class="lesson-title">Lesson ' + l.id + ': ' + l.title + '</div>' +
+    '<div class="lesson-subtitle">' + l.subtitle + '</div></div>' +
+    '<div class="tabs">' +
+    '<button class="tab-btn' + (currentTab === 'learn' ? ' active' : '') + '" style="' + (currentTab === 'learn' ? 'border-bottom-color:' + l.color : '') + '" onclick="switchTab(\'learn\')">📖 Lesson Padho</button>' +
+    '<button class="tab-btn' + (currentTab === 'quiz' ? ' active' : '') + '" style="' + (currentTab === 'quiz' ? 'border-bottom-color:' + l.color : '') + '" onclick="switchTab(\'quiz\')">🧠 Quiz Do</button>' +
+    '</div><div class="tab-content">' + contentHtml + '</div>';
 
-  const goPrev = () => {
-    if (currentLesson > 0) {
-      setCurrentLesson(currentLesson - 1);
-      setTab("learn");
-      setSelectedOption(null);
-      setSubmitted(false);
-    }
-  };
+  var nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.background = l.color;
+  nextBtn.disabled = currentLesson >= lessons.length - 1;
+}
 
-  return (
-    <div style={{ minHeight: "100vh", background: "#0a0a14", color: "#f3f4f6", fontFamily: "'Segoe UI', sans-serif", padding: "0 0 40px" }}>
-      {/* Header */}
-      <div style={{ background: "linear-gradient(135deg, #1a3a5c 0%, #0d1b2a 100%)", padding: "20px 20px 16px", borderBottom: "1px solid #1e3a5f" }}>
-        <div style={{ maxWidth: 640, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            <span style={{ fontSize: 22 }}>📊</span>
-            <div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "#7dd3fc", letterSpacing: -0.5 }}>Excel Sikho — Bilkul Scratch Se</div>
-              <div style={{ fontSize: 12, color: "#64748b" }}>Step-by-step, Hindi mein</div>
-            </div>
-          </div>
-          {/* Progress */}
-          <div style={{ display: "flex", gap: 6 }}>
-            {lessons.map((l, i) => (
-              <div
-                key={i}
-                onClick={() => { setCurrentLesson(i); setTab("learn"); setSelectedOption(null); setSubmitted(false); }}
-                style={{
-                  flex: 1, height: 6, borderRadius: 3, cursor: "pointer",
-                  background: completed.includes(i) ? "#22c55e" : i === currentLesson ? "#7dd3fc" : "#1e3a5f",
-                  transition: "background 0.3s"
-                }}
-              />
-            ))}
-          </div>
-          <div style={{ fontSize: 11, color: "#64748b", marginTop: 6 }}>
-            {completed.length}/{lessons.length} lessons complete ✅
-          </div>
-        </div>
-      </div>
+function switchTab(tab) {
+  currentTab = tab;
+  renderCard();
+}
 
-      <div style={{ maxWidth: 640, margin: "0 auto", padding: "0 16px" }}>
-        {/* Lesson Nav */}
-        <div style={{ display: "flex", gap: 8, marginTop: 16, overflowX: "auto", paddingBottom: 4 }}>
-          {lessons.map((l, i) => (
-            <button
-              key={i}
-              onClick={() => { setCurrentLesson(i); setTab("learn"); setSelectedOption(null); setSubmitted(false); }}
-              style={{
-                flexShrink: 0, padding: "6px 12px", borderRadius: 20, border: "1px solid",
-                borderColor: i === currentLesson ? lesson.color : "#2a2a4a",
-                background: i === currentLesson ? lesson.color + "22" : "transparent",
-                color: i === currentLesson ? "#f3f4f6" : "#6b7280",
-                fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", gap: 6,
-                transition: "all 0.2s"
-              }}
-            >
-              {completed.includes(i) ? "✅" : l.emoji} {l.title}
-            </button>
-          ))}
-        </div>
+function selectOpt(i) {
+  if (submitted) return;
+  selectedOption = i;
+  renderCard();
+}
 
-        {/* Lesson Card */}
-        <div style={{ marginTop: 16, background: "#111827", border: `1px solid ${lesson.color}44`, borderRadius: 14, overflow: "hidden" }}>
-          {/* Lesson Header */}
-          <div style={{ background: `linear-gradient(135deg, ${lesson.color}88, ${lesson.color}44)`, padding: "18px 20px" }}>
-            <div style={{ fontSize: 32, marginBottom: 6 }}>{lesson.emoji}</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: "#f9fafb" }}>Lesson {lesson.id}: {lesson.title}</div>
-            <div style={{ fontSize: 13, color: "#d1d5db", marginTop: 3 }}>{lesson.subtitle}</div>
-          </div>
+function submitQuiz() {
+  if (selectedOption === null) return;
+  submitted = true;
+  if (selectedOption === lessons[currentLesson].quiz.answer && completed.indexOf(currentLesson) < 0) {
+    completed.push(currentLesson);
+  }
+  renderProgress();
+  renderCard();
+}
 
-          {/* Tabs */}
-          <div style={{ display: "flex", borderBottom: "1px solid #1f2937" }}>
-            {["learn", "quiz"].map(t => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                style={{
-                  flex: 1, padding: "10px", border: "none", cursor: "pointer",
-                  background: tab === t ? "#1f2937" : "transparent",
-                  color: tab === t ? "#f3f4f6" : "#6b7280",
-                  fontWeight: tab === t ? 600 : 400, fontSize: 13,
-                  borderBottom: tab === t ? `2px solid ${lesson.color}` : "2px solid transparent",
-                  transition: "all 0.2s"
-                }}
-              >
-                {t === "learn" ? "📖 Lesson Padho" : "🧠 Quiz Do"}
-              </button>
-            ))}
-          </div>
+function goToLesson(i) {
+  currentLesson = i;
+  currentTab = 'learn';
+  selectedOption = null;
+  submitted = false;
+  activeCell = null;
+  renderProgress();
+  renderNav();
+  renderCard();
+}
 
-          <div style={{ padding: "16px 20px" }}>
-            {tab === "learn" ? (
-              <div>
-                {lesson.content.map((block, i) => renderContent(block, i))}
-                <button
-                  onClick={() => setTab("quiz")}
-                  style={{
-                    width: "100%", marginTop: 16, padding: "12px", borderRadius: 8,
-                    background: lesson.color, border: "none", color: "#fff", fontSize: 14,
-                    fontWeight: 600, cursor: "pointer"
-                  }}
-                >
-                  Quiz Do → 🧠
-                </button>
-              </div>
-            ) : (
-              <div>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#f3f4f6", marginBottom: 16 }}>
-                  ❓ {lesson.quiz.question}
-                </div>
-                <div style={{ display: "fl
+function goNext() {
+  if (currentLesson < lessons.length - 1) goToLesson(currentLesson + 1);
+}
+
+function goPrev() {
+  if (currentLesson > 0) goToLesson(currentLesson - 1);
+}
+
+// Init
+renderProgress();
+renderNav();
+renderCard();
+</script>
+</body>
+</html>
